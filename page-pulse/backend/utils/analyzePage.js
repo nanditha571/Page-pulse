@@ -1,7 +1,7 @@
 const axios = require('axios');
-const cheerio = require('cheerio');
 const { performance } = require('perf_hooks');
 const { createApiError } = require('./errors');
+const { parseHtml } = require('../parser');
 
 const DEFAULT_TIMEOUT_MS = Number(process.env.ANALYZE_TIMEOUT_MS || 10000);
 
@@ -11,15 +11,6 @@ function isHtmlResponse(contentType) {
   }
 
   return contentType.toLowerCase().includes('text/html') || contentType.toLowerCase().includes('application/xhtml+xml');
-}
-
-function countWords(text) {
-  const cleaned = text.replace(/\s+/g, ' ').trim();
-  if (!cleaned) {
-    return 0;
-  }
-
-  return cleaned.split(' ').filter(Boolean).length;
 }
 
 function createAxiosErrorMessage(error) {
@@ -61,29 +52,12 @@ async function analyzeUrl(url) {
     }
 
     const elapsed = Math.round(performance.now() - startedAt);
-    const $ = cheerio.load(response.data || '');
-
-    $('script, style, noscript').remove();
-
-    const title = $('title').first().text().trim();
-    const metaDescription = $('meta[name="description"]').attr('content')?.trim() || '';
-    const h1Count = $('h1').length;
-    const missingAltImages = $('img')
-      .filter((_, element) => {
-        const alt = $(element).attr('alt');
-        return !alt || !alt.trim();
-      })
-      .length;
-    const wordCount = countWords($('body').text());
+    const parsedMetrics = parseHtml(response.data || '');
 
     return {
       status: response.status,
       responseTime: elapsed,
-      title,
-      metaDescription,
-      h1Count,
-      missingAltImages,
-      wordCount,
+      ...parsedMetrics,
     };
   } catch (error) {
     if (error.isApiError) {
