@@ -1,0 +1,17 @@
+{
+  "name": "Page Pulse – Professional Website Analyzer",
+  "short_name": "Page Pulse",
+  "description": "Professional Website Analyzer that analyzes HTTP Status, Response Time, Page Title, Meta Description, H1 Count, Missing Alt Text, and Word Count.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#09090b",
+  "theme_color": "#6366f1",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
